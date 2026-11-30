@@ -11,27 +11,12 @@
 
     <packaging>pom</packaging>
 
-    <!-- 
-        Required for transitive deps of xmlcalabash. If not specified, expect
-        the following errors:
-        
-        The following artifacts could not be resolved: org.restlet.jee:org.restlet:jar:2.2.2 ...
-
-        20221230 Workaround: TLS certificates for the restlet.org maven service
-        expired, see the following GitHub issue for details and status updates
-        about workaround alternative service and target or maven.restlet.org 
-        redirect. https://github.com/restlet/restlet-framework-java/issues/1390
-    -->
+    <!-- Dependencies are available from Maven Central. -->
     <repositories>
        <repository>
           <id>Maven Central</id>
           <url>https://repo1.maven.org/maven2</url>
        </repository>
-        <repository>
-            <id>maven.restlet.org</id>
-            <name>maven.restlet.org</name>
-            <url>https://maven.restlet.talend.com</url>
-        </repository>
     </repositories>
 
     <dependencies>
@@ -44,6 +29,20 @@
             <groupId>com.xmlcalabash</groupId>
             <artifactId>xmlcalabash</artifactId>
             <version>1.5.3-110</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.restlet.jee</groupId>
+                    <artifactId>org.restlet</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.restlet.jee</groupId>
+                    <artifactId>org.restlet.ext.fileupload</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.restlet.jee</groupId>
+                    <artifactId>org.restlet.ext.slf4j</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
        
        <!-- https://mvnrepository.com/artifact/org.nineml/coffeegrinder -->
@@ -66,6 +65,21 @@
           <scope>runtime</scope>
        </dependency>
        
+        <dependency>
+            <groupId>org.restlet</groupId>
+            <artifactId>org.restlet</artifactId>
+            <version>2.5.2</version>
+        </dependency>
+        <dependency>
+            <groupId>org.restlet</groupId>
+            <artifactId>org.restlet.ext.fileupload</artifactId>
+            <version>2.5.2</version>
+        </dependency>
+        <dependency>
+            <groupId>org.restlet</groupId>
+            <artifactId>org.restlet.ext.slf4j</artifactId>
+            <version>2.5.2</version>
+        </dependency>
     </dependencies>
 
     <build>
