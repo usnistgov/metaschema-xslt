@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-model href="../../../../../testing/xspec-assurance.sch"?>
+<?xml-model href="../../../../../util/xspec-fixup.sch"?>
+<x:description xmlns:m="http://csrc.nist.gov/ns/oscal/metaschema/1.0"
+   xmlns:x="http://www.jenitennison.com/xslt/xspec"
+   xmlns:fn="http://www.w3.org/2005/xpath-functions"
+   stylesheet="../../../make-json-schema-metamap.xsl"
+   xslt-version="3.0">
+
+   <!-- Definitions are given here as they come out of composition, i.e. with @_in-json-name,
+        so these tests run without the generated artifacts in testing/tinydata/current -->
+
+   <!-- The names in 'required' are sorted before comparing: their order is not significant -->
+
+   <!-- Setting $composed-metaschema to override the variable assignment in the tested XSLT,
+        so it works without @run-as='external' -->
+   <x:variable name="composed-metaschema">
+      <m:METASCHEMA>
+         <m:short-name>test</m:short-name>
+      </m:METASCHEMA>
+   </x:variable>
+
+   <x:scenario label="[A] Required properties of an assembly with a choice in its model">
+      <x:scenario label="[A.1] A required flag">
+         <x:context select="/*">
+            <m:define-assembly name="pick">
+               <m:define-flag name="id" as-type="token" required="yes" _in-json-name="id"/>
+               <m:define-flag name="class" as-type="token" _in-json-name="class"/>
+               <m:model>
+                  <m:define-field name="title" as-type="string" min-occurs="1" _in-json-name="title"/>
+                  <m:choice>
+                     <m:define-field name="a" as-type="string" min-occurs="1" _in-json-name="a"/>
+                     <m:define-field name="b" as-type="string" _in-json-name="b"/>
+                  </m:choice>
+               </m:model>
+            </m:define-assembly>
+         </x:context>
+         <x:expect label="is offered one alternative per choice"
+            test="count($x:result/self::fn:array[@key='anyOf']/fn:map) = 2"/>
+         <x:expect label="is required in the first alternative, along with its required fields"
+            test="sort($x:result/self::fn:array[@key='anyOf']/fn:map[1]/fn:array[@key='required']/fn:string/string())"
+            select="('a', 'id', 'title')"/>
+         <x:expect label="is required in the second alternative, along with its required field"
+            test="sort($x:result/self::fn:array[@key='anyOf']/fn:map[2]/fn:array[@key='required']/fn:string/string())"
+            select="('id', 'title')"/>
+      </x:scenario>
+      <x:scenario label="[A.2] A required flag serving as the JSON key">
+         <x:context select="/*">
+            <m:define-assembly name="keyed">
+               <m:json-key flag-ref="id"/>
+               <m:define-flag name="id" as-type="token" required="yes" _in-json-name="id"/>
+               <m:define-flag name="kind" as-type="token" required="yes" _in-json-name="kind"/>
+               <m:model>
+                  <m:choice>
+                     <m:define-field name="a" as-type="string" min-occurs="1" _in-json-name="a"/>
+                     <m:define-field name="b" as-type="string" _in-json-name="b"/>
+                  </m:choice>
+               </m:model>
+            </m:define-assembly>
+         </x:context>
+         <x:expect label="is not a property, so it is not required in the first alternative"
+            test="sort($x:result/self::fn:array[@key='anyOf']/fn:map[1]/fn:array[@key='required']/fn:string/string())"
+            select="('a', 'kind')"/>
+         <x:expect label="nor in the second alternative"
+            test="sort($x:result/self::fn:array[@key='anyOf']/fn:map[2]/fn:array[@key='required']/fn:string/string())"
+            select="'kind'"/>
+      </x:scenario>
+   </x:scenario>
+
+</x:description>

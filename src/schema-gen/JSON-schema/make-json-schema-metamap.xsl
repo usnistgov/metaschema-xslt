@@ -168,6 +168,7 @@
    <xsl:import href="choice-split.xsl"/>
    
    <xsl:template match="define-assembly">
+      <xsl:variable name="definition" select="."/>
       <xsl:variable name="flags-here" select="flag | define-flag"/>
       <xsl:variable name="my-model" select="model"/>
       
@@ -187,14 +188,19 @@
             <!-- if more than one model is allowed, we offer the choice here -->
             <array key="anyOf">
                <xsl:for-each select="$split-models">
+                  <xsl:variable name="split-model" select="."/>
                   <map>
                      <map key="properties">
                         <xsl:apply-templates mode="define" select="$flags-here"/>
                         <xsl:apply-templates mode="define" select="self::model"/>
                      </map>
-                     <xsl:call-template name="require-or-allow">
-                        <xsl:with-param name="with-model" select="self::model"/>
-                     </xsl:call-template>
+                     <!-- 'require-or-allow' reads the required flags from its context item, so it
+                          must be called on the definition: a split model has no flags of its own -->
+                     <xsl:for-each select="$definition">
+                        <xsl:call-template name="require-or-allow">
+                           <xsl:with-param name="with-model" select="$split-model"/>
+                        </xsl:call-template>
+                     </xsl:for-each>
                   </map>
                </xsl:for-each>
             </array>
